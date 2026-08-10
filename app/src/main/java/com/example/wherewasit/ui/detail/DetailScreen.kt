@@ -1,6 +1,8 @@
 package com.example.wherewasit.ui.detail
 
+import android.Manifest
 import android.net.Uri
+import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
@@ -62,12 +64,28 @@ fun DetailScreen(
         }
     }
 
+    var pendingCameraForItem by remember { mutableStateOf<Boolean?>(null) }
+
+    val permissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission()
+    ) { isGranted ->
+        if (isGranted) {
+            pendingCameraForItem?.let { forItem ->
+                isReplacingItemImage = forItem
+                val tempFile = ImageUtils.createTempImageFile(context)
+                val uri = ImageUtils.getUriForFile(context, tempFile)
+                currentTempUri = uri
+                cameraLauncher.launch(uri)
+            }
+        } else {
+            Toast.makeText(context, "Camera permission is required to take photos", Toast.LENGTH_SHORT).show()
+        }
+        pendingCameraForItem = null
+    }
+
     fun launchCamera(forItem: Boolean) {
-        isReplacingItemImage = forItem
-        val tempFile = ImageUtils.createTempImageFile(context)
-        val uri = ImageUtils.getUriForFile(context, tempFile)
-        currentTempUri = uri
-        cameraLauncher.launch(uri)
+        pendingCameraForItem = forItem
+        permissionLauncher.launch(Manifest.permission.CAMERA)
     }
 
     if (showDeleteDialog) {
@@ -175,7 +193,7 @@ fun DetailScreen(
                     }
                 }
 
-                Divider(modifier = Modifier.padding(vertical = 8.dp))
+                HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
 
                 Text("Stored At", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
 

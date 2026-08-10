@@ -1,6 +1,8 @@
 package com.example.wherewasit.ui.additem
 
+import android.Manifest
 import android.net.Uri
+import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
@@ -54,12 +56,29 @@ fun AddItemScreen(
         }
     }
 
+    // Pending action: which camera to launch after permission is granted
+    var pendingCameraForItem by remember { mutableStateOf<Boolean?>(null) }
+
+    val permissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission()
+    ) { isGranted ->
+        if (isGranted) {
+            pendingCameraForItem?.let { forItem ->
+                isCapturingItemImage = forItem
+                val tempFile = ImageUtils.createTempImageFile(context)
+                val uri = ImageUtils.getUriForFile(context, tempFile)
+                currentTempUri = uri
+                cameraLauncher.launch(uri)
+            }
+        } else {
+            Toast.makeText(context, "Camera permission is required to take photos", Toast.LENGTH_SHORT).show()
+        }
+        pendingCameraForItem = null
+    }
+
     fun launchCamera(forItem: Boolean) {
-        isCapturingItemImage = forItem
-        val tempFile = ImageUtils.createTempImageFile(context)
-        val uri = ImageUtils.getUriForFile(context, tempFile)
-        currentTempUri = uri
-        cameraLauncher.launch(uri)
+        pendingCameraForItem = forItem
+        permissionLauncher.launch(Manifest.permission.CAMERA)
     }
 
     Scaffold(
@@ -115,7 +134,7 @@ fun AddItemScreen(
                 )
             }
 
-            Divider(modifier = Modifier.padding(vertical = 8.dp))
+            HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
 
             // Location Info
             Text("2. Where is it stored?", style = MaterialTheme.typography.titleMedium)
