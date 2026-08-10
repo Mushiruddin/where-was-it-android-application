@@ -34,6 +34,8 @@ private val DarkColorScheme = darkColorScheme(
     onBackground = Background,
     surface = OnSurface,
     onSurface = Surface,
+    surfaceVariant = SurfaceVariant,
+    onSurfaceVariant = OnSurfaceVariant
 )
 
 private val LightColorScheme = lightColorScheme(
@@ -55,6 +57,8 @@ private val LightColorScheme = lightColorScheme(
     onBackground = OnBackground,
     surface = Surface,
     onSurface = OnSurface,
+    surfaceVariant = SurfaceVariant,
+    onSurfaceVariant = OnSurfaceVariant
 )
 
 @Composable
