@@ -12,6 +12,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 class AddItemViewModel(private val repository: ItemRepository) : ViewModel() {
 
@@ -48,9 +50,12 @@ class AddItemViewModel(private val repository: ItemRepository) : ViewModel() {
             val iImageUri = _itemImageUri.value ?: return@launch
             val lImageUri = _locationImageUri.value ?: return@launch
 
-            // Copy images to app storage
-            val finalItemImage = ImageUtils.copyImageToAppStorage(context, iImageUri)
-            val finalLocationImage = ImageUtils.copyImageToAppStorage(context, lImageUri)
+            // Offload heavy image compression and disk I/O to the background thread
+            val (finalItemImage, finalLocationImage) = withContext(Dispatchers.IO) {
+                val img1 = ImageUtils.copyImageToAppStorage(context, iImageUri)
+                val img2 = ImageUtils.copyImageToAppStorage(context, lImageUri)
+                Pair(img1, img2)
+            }
 
             if (finalItemImage != null && finalLocationImage != null) {
                 val item = StoredItem(

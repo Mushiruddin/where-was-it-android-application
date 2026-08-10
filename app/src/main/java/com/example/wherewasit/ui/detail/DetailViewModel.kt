@@ -12,6 +12,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 class DetailViewModel(
     private val itemId: Long,
@@ -32,8 +34,10 @@ class DetailViewModel(
     fun deleteItem(context: Context, onComplete: () -> Unit) {
         viewModelScope.launch {
             val currentItem = _item.value ?: return@launch
-            ImageUtils.deleteImage(context, currentItem.itemImageUri)
-            ImageUtils.deleteImage(context, currentItem.locationImageUri)
+            withContext(Dispatchers.IO) {
+                ImageUtils.deleteImage(context, currentItem.itemImageUri)
+                ImageUtils.deleteImage(context, currentItem.locationImageUri)
+            }
             repository.deleteItem(currentItem.id)
             onComplete()
         }
@@ -56,9 +60,13 @@ class DetailViewModel(
     fun replaceItemImage(context: Context, newUri: Uri) {
         val currentItem = _item.value ?: return
         viewModelScope.launch {
-            val finalUri = ImageUtils.copyImageToAppStorage(context, newUri)
+            val finalUri = withContext(Dispatchers.IO) {
+                ImageUtils.copyImageToAppStorage(context, newUri)
+            }
             if (finalUri != null) {
-                ImageUtils.deleteImage(context, currentItem.itemImageUri)
+                withContext(Dispatchers.IO) {
+                    ImageUtils.deleteImage(context, currentItem.itemImageUri)
+                }
                 repository.updateItem(currentItem.copy(itemImageUri = finalUri.toString()))
             }
         }
@@ -67,9 +75,13 @@ class DetailViewModel(
     fun replaceLocationImage(context: Context, newUri: Uri) {
         val currentItem = _item.value ?: return
         viewModelScope.launch {
-            val finalUri = ImageUtils.copyImageToAppStorage(context, newUri)
+            val finalUri = withContext(Dispatchers.IO) {
+                ImageUtils.copyImageToAppStorage(context, newUri)
+            }
             if (finalUri != null) {
-                ImageUtils.deleteImage(context, currentItem.locationImageUri)
+                withContext(Dispatchers.IO) {
+                    ImageUtils.deleteImage(context, currentItem.locationImageUri)
+                }
                 repository.updateItem(currentItem.copy(locationImageUri = finalUri.toString()))
             }
         }

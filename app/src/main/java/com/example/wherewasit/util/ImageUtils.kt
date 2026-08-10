@@ -18,14 +18,42 @@ object ImageUtils {
                 Log.e("ImageUtils", "Failed to open input stream for $sourceUri")
                 return null
             }
+            
+            // Decode the image stream into a Bitmap
+            val bitmap = android.graphics.BitmapFactory.decodeStream(inputStream)
+            inputStream.close()
+            
+            if (bitmap == null) return null
+
+            // Downscale to max 1024 pixels on the longest side to save memory
+            val maxDim = 1024
+            val scale = maxDim.toFloat() / Math.max(bitmap.width, bitmap.height)
+            val scaledBitmap = if (scale < 1f) {
+                android.graphics.Bitmap.createScaledBitmap(
+                    bitmap,
+                    (bitmap.width * scale).toInt(),
+                    (bitmap.height * scale).toInt(),
+                    true
+                )
+            } else {
+                bitmap
+            }
+
             val fileName = "img_${UUID.randomUUID()}.jpg"
             val destFile = File(context.filesDir, fileName)
             val outputStream = FileOutputStream(destFile)
             
-            inputStream.copyTo(outputStream)
+            // Compress the image to JPEG with 80% quality
+            scaledBitmap.compress(android.graphics.Bitmap.CompressFormat.JPEG, 80, outputStream)
             
-            inputStream.close()
+            outputStream.flush()
             outputStream.close()
+            
+            // Recycle bitmaps to free memory immediately on slow phones
+            if (scaledBitmap != bitmap) {
+                scaledBitmap.recycle()
+            }
+            bitmap.recycle()
             
             Uri.fromFile(destFile)
         } catch (e: Exception) {
