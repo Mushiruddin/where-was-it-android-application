@@ -7,10 +7,9 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
+import androidx.navigation.compose.rememberNavController
+import com.example.wherewasit.ui.navigation.AppNavigation
 import com.example.wherewasit.ui.theme.WhereWasItTheme
 
 class MainActivity : ComponentActivity() {
@@ -19,29 +18,17 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             WhereWasItTheme {
+                val navController = rememberNavController()
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    Greeting(
-                        name = "Android",
-                        modifier = Modifier.padding(innerPadding)
-                    )
+                    // Apply innerPadding inside AppNavigation or let AppNavigation handle it
+                    // NavHost automatically manages its own sizing but we can wrap it
+                    // Actually it's better to pass innerPadding or let individual screens handle Scaffold
+                    // Since each screen has its own Scaffold, we just provide the NavHost here.
                 }
+                
+                // Let each screen manage its own Scaffold for TopAppBars
+                AppNavigation(navController = navController)
             }
         }
-    }
-}
-
-@Composable
-fun Greeting(name: String, modifier: Modifier = Modifier) {
-    Text(
-        text = "Hello $name!",
-        modifier = modifier
-    )
-}
-
-@Preview(showBackground = true)
-@Composable
-fun GreetingPreview() {
-    WhereWasItTheme {
-        Greeting("Android")
     }
 }
