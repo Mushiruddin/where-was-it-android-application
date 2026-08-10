@@ -197,29 +197,6 @@ fun DetailScreen(
 
                 Text("Stored At", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
 
-                // Location Image
-                Box(modifier = Modifier.fillMaxWidth()) {
-                    AsyncImage(
-                        model = ImageRequest.Builder(LocalContext.current)
-                            .data(storedItem.locationImageUri)
-                            .crossfade(true)
-                            .build(),
-                        contentDescription = "Location Image",
-                        contentScale = ContentScale.Crop,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(250.dp)
-                    )
-                    SmallFloatingActionButton(
-                        onClick = { launchCamera(forItem = false) },
-                        modifier = Modifier
-                            .align(Alignment.BottomEnd)
-                            .padding(8.dp)
-                    ) {
-                        Icon(Icons.Default.PhotoCamera, contentDescription = "Replace Location Image")
-                    }
-                }
-
                 // Location Description
                 if (isEditingLocation) {
                     OutlinedTextField(
@@ -251,6 +228,29 @@ fun DetailScreen(
                         }) {
                             Icon(Icons.Default.Edit, contentDescription = "Edit Location Description")
                         }
+                    }
+                }
+
+                // Location Image
+                Box(modifier = Modifier.fillMaxWidth()) {
+                    AsyncImage(
+                        model = ImageRequest.Builder(LocalContext.current)
+                            .data(storedItem.locationImageUri)
+                            .crossfade(true)
+                            .build(),
+                        contentDescription = "Location Image",
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(250.dp)
+                    )
+                    SmallFloatingActionButton(
+                        onClick = { launchCamera(forItem = false) },
+                        modifier = Modifier
+                            .align(Alignment.BottomEnd)
+                            .padding(8.dp)
+                    ) {
+                        Icon(Icons.Default.PhotoCamera, contentDescription = "Replace Location Image")
                     }
                 }
                 
