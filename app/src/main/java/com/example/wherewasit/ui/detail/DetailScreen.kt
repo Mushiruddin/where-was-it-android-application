@@ -25,7 +25,9 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
 import com.example.wherewasit.WhereWasItApp
+import com.example.wherewasit.ui.components.FullScreenImageDialog
 import com.example.wherewasit.util.ImageUtils
+import androidx.compose.foundation.clickable
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -65,6 +67,7 @@ fun DetailScreen(
     }
 
     var pendingCameraForItem by remember { mutableStateOf<Boolean?>(null) }
+    var fullscreenImageUri by remember { mutableStateOf<String?>(null) }
 
     val permissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission()
@@ -128,7 +131,8 @@ fun DetailScreen(
             )
         }
     ) { paddingValues ->
-        item?.let { storedItem ->
+        if (item != null) {
+            val storedItem = item!!
             Column(
                 modifier = Modifier
                     .fillMaxSize()
@@ -182,6 +186,7 @@ fun DetailScreen(
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(250.dp)
+                            .clickable { fullscreenImageUri = storedItem.itemImageUri }
                     )
                     SmallFloatingActionButton(
                         onClick = { launchCamera(forItem = true) },
@@ -243,6 +248,7 @@ fun DetailScreen(
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(250.dp)
+                            .clickable { fullscreenImageUri = storedItem.locationImageUri }
                     )
                     SmallFloatingActionButton(
                         onClick = { launchCamera(forItem = false) },
@@ -256,7 +262,14 @@ fun DetailScreen(
                 
                 Spacer(modifier = Modifier.height(32.dp))
             }
-        } ?: run {
+
+            if (fullscreenImageUri != null) {
+                FullScreenImageDialog(
+                    imageUri = fullscreenImageUri!!,
+                    onDismiss = { fullscreenImageUri = null }
+                )
+            }
+        } else {
             // Loading or not found state
             Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 CircularProgressIndicator()
